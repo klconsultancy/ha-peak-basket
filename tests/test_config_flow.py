@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING, Any
 
 import pytest
 from homeassistant.config_entries import SOURCE_RECONFIGURE, SOURCE_USER
-from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.data_entry_flow import FlowResultType, InvalidData
 from homeassistant.helpers import entity_registry as er
 
 from custom_components.peak_basket.const import DEFAULT_ENTRY_OPTIONS, DEFAULT_LOAD, DOMAIN
@@ -140,7 +140,11 @@ async def test_add_a_load_steered_in_w(hass: HomeAssistant) -> None:
 
 @pytest.mark.parametrize(
     "power_range",
-    [{"min_w": 400.0}, {"max_w": 2500.0}, {"min_w": 2500.0, "max_w": 400.0}],
+    [
+        {"min_w": 400.0},
+        {"max_w": 2500.0},
+        {"min_w": 2500.0, "max_w": 400.0},
+    ],
 )
 async def test_a_power_range_needs_both_ends_in_order(
     hass: HomeAssistant, power_range: dict[str, float]
@@ -199,6 +203,16 @@ async def test_reconfigure_a_load_to_a_power_range(hass: HomeAssistant) -> None:
     decision = entry.runtime_data.data.loads[load.subentry_id]
     assert decision.p_load_min_w == 400
     assert decision.p_load_max_w == 2500
+
+
+async def test_a_power_range_starts_above_0_w(hass: HomeAssistant) -> None:
+    """A minimum of 0 W would let the engine divide by it in pulse: the form refuses it."""
+    set_sources(hass, 1000, 100.0, 0)
+    hass.states.async_set("sensor.heat_pump_power", "0", {"unit_of_measurement": "W"})
+    entry = await setup_entry(hass)
+
+    with pytest.raises(InvalidData):
+        await _add_steered_load(hass, entry, "Heat pump", {"min_w": 0.0, "max_w": 2500.0})
 
 
 async def test_add_a_load_rejects_the_grid_sensor(hass: HomeAssistant) -> None:

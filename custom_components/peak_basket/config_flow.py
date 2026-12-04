@@ -127,7 +127,7 @@ STEERING_SCHEMA = probatio.Schema(
         probatio.Optional(CONF_LOAD_VOLTAGES): _sensor("voltage", multiple=True),
         probatio.Required(CONF_MIN_A, default=DEFAULT_LOAD[CONF_MIN_A]): _number(1, 32, 0.5, "A"),
         probatio.Required(CONF_MAX_A, default=DEFAULT_LOAD[CONF_MAX_A]): _number(1, 63, 0.5, "A"),
-        probatio.Optional(CONF_MIN_W): _number(0, 50000, 10, "W"),
+        probatio.Optional(CONF_MIN_W): _number(10, 50000, 10, "W"),
         probatio.Optional(CONF_MAX_W): _number(0, 50000, 10, "W"),
         probatio.Required(CONF_REACTION, default=DEFAULT_LOAD[CONF_REACTION]): _number(
             0, 600, 5, "s"
