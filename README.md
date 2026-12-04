@@ -87,7 +87,9 @@ A HACS install moves to the Marketplace by itself on the first start of 2026.11.
 3. **The first load,** such as the EV charger: its power sensor, its priority and whether
    Peak Basket steers it. A steered load then asks how: its phase voltages (per phase the
    load's voltage is used, else the meter's, else 230 V), its current range, its reaction
-   time and its minimum run time. **Wants power** is recommended for a charger, such as
+   time and its minimum run time. A load steered in W instead, such as a heat pump with a
+   power limit, fills in its **minimum** and **maximum power**: the current range, the
+   catch-up current and the phase voltages then do not apply. **Wants power** is recommended for a charger, such as
    `binary_sensor.<charger>_connected`: without it, a rise in the house's power while the
    charger is idle can count as the charger's for up to 45 s, also with no car (only the
    split of the import, not the basket). With more than one load it also decides who

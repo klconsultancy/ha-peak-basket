@@ -9,6 +9,8 @@ from typing import Any
 
 import pytest
 
+from custom_components.peak_basket.config_flow import STEERING_SCHEMA
+
 COMPONENT = Path(__file__).parent.parent / "custom_components" / "peak_basket"
 FILES = ("strings.json", "translations/en.json", "translations/nl.json")
 # Words the first users stumbled over: English jargon, or a term the integration replaced.
@@ -42,3 +44,26 @@ def test_dutch_reads_dutch(word: str) -> None:
     texts = _leaves(_load("translations/nl.json"))
     found = {k: v for k, v in texts.items() if re.search(rf"\b{re.escape(word)}", v, re.IGNORECASE)}
     assert not found
+
+
+STEERING_STEPS = (
+    ("config", "step", "load_steering"),
+    ("config_subentries", "load", "step", "steering"),
+    ("config_subentries", "load", "step", "reconfigure_steering"),
+)
+
+
+@pytest.mark.parametrize("step", STEERING_STEPS)
+def test_every_steering_field_has_a_name(step: tuple[str, ...]) -> None:
+    node: Any = _load("strings.json")
+    for key in step:
+        node = node[key]
+    assert {str(k) for k in STEERING_SCHEMA.schema} == node["data"].keys()
+
+
+@pytest.mark.parametrize("section", [("config",), ("config_subentries", "load")])
+def test_a_power_range_error_is_explained(section: tuple[str, ...]) -> None:
+    node: Any = _load("strings.json")
+    for key in section:
+        node = node[key]
+    assert "power_range" in node["error"]

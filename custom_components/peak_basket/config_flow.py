@@ -38,9 +38,11 @@ from .const import (
     CONF_MARGIN,
     CONF_MAX_A,
     CONF_MAX_AGE,
+    CONF_MAX_W,
     CONF_METER_VOLTAGES,
     CONF_MIN_A,
     CONF_MIN_CHARGE,
+    CONF_MIN_W,
     CONF_MONTH_PEAK,
     CONF_PEAK_GOAL,
     CONF_PRIORITY,
@@ -125,6 +127,8 @@ STEERING_SCHEMA = probatio.Schema(
         probatio.Optional(CONF_LOAD_VOLTAGES): _sensor("voltage", multiple=True),
         probatio.Required(CONF_MIN_A, default=DEFAULT_LOAD[CONF_MIN_A]): _number(1, 32, 0.5, "A"),
         probatio.Required(CONF_MAX_A, default=DEFAULT_LOAD[CONF_MAX_A]): _number(1, 63, 0.5, "A"),
+        probatio.Optional(CONF_MIN_W): _number(10, 50000, 10, "W"),
+        probatio.Optional(CONF_MAX_W): _number(0, 50000, 10, "W"),
         probatio.Required(CONF_REACTION, default=DEFAULT_LOAD[CONF_REACTION]): _number(
             0, 600, 5, "s"
         ),
@@ -141,6 +145,14 @@ STEERING_SCHEMA = probatio.Schema(
 def _load_errors(entry_data: Mapping[str, Any], user_input: Mapping[str, Any]) -> dict[str, str]:
     if user_input[CONF_LOAD_POWER] == entry_data.get(CONF_GRID_POWER):
         return {CONF_LOAD_POWER: "same_as_grid"}
+    return {}
+
+
+def _steering_errors(user_input: Mapping[str, Any]) -> dict[str, str]:
+    """Refuse a range in W without both ends, or with the minimum above the maximum."""
+    lo, hi = user_input.get(CONF_MIN_W), user_input.get(CONF_MAX_W)
+    if (lo is None) != (hi is None) or (lo is not None and hi is not None and lo > hi):
+        return {"base": "power_range"}
     return {}
 
 
@@ -193,10 +205,15 @@ class PeakBasketConfigFlow(ConfigFlow, domain=DOMAIN):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Ask how the first load is driven, when it is steered."""
-        if user_input is not None:
+        errors: dict[str, str] = {}
+        if user_input is not None and not (errors := _steering_errors(user_input)):
             self._load.update(user_input)
             return self._create_entry()
-        return self.async_show_form(step_id="load_steering", data_schema=STEERING_SCHEMA)
+        return self.async_show_form(
+            step_id="load_steering",
+            data_schema=self.add_suggested_values_to_schema(STEERING_SCHEMA, user_input or {}),
+            errors=errors,
+        )
 
     def _create_entry(self) -> ConfigFlowResult:
         return self.async_create_entry(
@@ -297,9 +314,14 @@ class LoadSubentryFlow(ConfigSubentryFlow):
         self, user_input: dict[str, Any] | None = None
     ) -> SubentryFlowResult:
         """Ask how a steered load is driven."""
-        if user_input is not None:
+        errors: dict[str, str] = {}
+        if user_input is not None and not (errors := _steering_errors(user_input)):
             return self.async_create_entry(title=self._title, data={**self._load, **user_input})
-        return self.async_show_form(step_id="steering", data_schema=STEERING_SCHEMA)
+        return self.async_show_form(
+            step_id="steering",
+            data_schema=self.add_suggested_values_to_schema(STEERING_SCHEMA, user_input or {}),
+            errors=errors,
+        )
 
     async def async_step_reconfigure(
         self, user_input: dict[str, Any] | None = None
@@ -325,11 +347,15 @@ class LoadSubentryFlow(ConfigSubentryFlow):
     ) -> SubentryFlowResult:
         """Change how a steered load is driven."""
         subentry = self._get_reconfigure_subentry()
-        if user_input is not None:
+        errors: dict[str, str] = {}
+        if user_input is not None and not (errors := _steering_errors(user_input)):
             return self.async_update_and_abort(
                 self._get_entry(), subentry, title=self._title, data={**self._load, **user_input}
             )
         return self.async_show_form(
             step_id="reconfigure_steering",
-            data_schema=self.add_suggested_values_to_schema(STEERING_SCHEMA, subentry.data),
+            data_schema=self.add_suggested_values_to_schema(
+                STEERING_SCHEMA, user_input or subentry.data
+            ),
+            errors=errors,
         )

@@ -108,7 +108,7 @@ from other integrations, and everything it decides is published as entities.
 | | |
 |---|---|
 | Entry | One grid connection: grid power, the window average or the import register, optionally the monthly peak and the meter's phase voltages; the peak goal, margin and maximum source age |
-| Subentries | One per load: its power sensor, its priority and whether it is steered; for a steered load, optionally its phase voltages, and its current range, reaction time and minimum run time |
+| Subentries | One per load: its power sensor, its priority and whether it is steered; for a steered load, optionally its phase voltages, and its current range (or a power range in W), reaction time and minimum run time |
 | Output | The connection's device: the peak limit, the basket fields, solar and export. The house's device, under it: its power, its expected import and its grid and solar import. Each load's device: its power, and its grid and solar import; a steered load also its allowed power, grid limit, mode, run minutes and budget available; a measured-only load its expected import. The UI names are in [`CONTEXT.md`](../CONTEXT.md) |
 | Manifest | `iot_class: calculated`, `integration_type: service` (an integration card with its own device), no requirements, no credentials |
 
@@ -230,6 +230,11 @@ when Home Assistant is away. Push adapters (a mapping from the advice to a `numb
 - **Phase voltages.** Per phase, the load's voltage, then the meter's, then 230 V. A
   voltage of 180 V or less counts as missing. They set the load's minimum (6 A) and maximum
   (16 A) power.
+- **A power range.** A load steered in W, such as a heat pump with a power limit
+  (a Thermia Genesis: ~400 W in its lowest gear, #42), has a minimum and maximum power of
+  its own instead: the current range, its catch-up current and the phase voltages do not
+  apply. In the last 300 s it is held at the base, as in the last 90 s. Both ends or
+  neither: the config flow refuses one alone, or a minimum above the maximum.
 
 ### Several loads
 
@@ -289,13 +294,13 @@ t      = seconds into the window,  rest = window - t
 goal   = target - margin
 e_rest = goal x window - used energy           # J left in the basket
 p_avg  = e_rest / max(rest, 1)                 # average allowed for the rest of the window
-p_min  = 6 A x sum(V),  p_max = 16 A x sum(V)
+p_min  = 6 A x sum(V),  p_max = 16 A x sum(V)   # or the load's power range in W
 house_mode = max(house, highest house of this load's last 30 s)   # decides the mode only
 
 if p_avg - house_mode >= p_min + 200:          # CONTINUOUS
     limit = min(p_avg, house + p_max)
     base  = max(goal, house + p_min + 200)
-    last 300 s: limit <= base + extra_a x sum(V)   # no sprint at the end
+    last 300 s: limit <= base + extra_a x sum(V)   # no sprint at the end; 0 for a power range
     last 90 s:  limit <= base
 else:                                          # PULSE
     e_load    = e_rest - house_mode x rest
@@ -461,8 +466,9 @@ loads with priority and solar attribution, region profiles, no hardware of its o
 
 ## Roadmap
 
-1. Load kinds beyond a current range: on/off (a boiler) and minimum pause times (a heat
-   pump's compressor).
+1. Load kinds beyond a current or power range: on/off (a boiler), and a heat pump's
+   minimum run and off times across windows, no pulsing, a fallback at its minimum and its
+   start ramp (#42).
 2. Push adapters through Home Assistant services.
 3. Profiles for other regions, and the 12-month target strategy.
 4. A Lovelace card: the window budget as a stacked bar (grid import, expected import,
