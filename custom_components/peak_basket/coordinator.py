@@ -39,9 +39,11 @@ from .const import (
     CONF_MARGIN,
     CONF_MAX_A,
     CONF_MAX_AGE,
+    CONF_MAX_W,
     CONF_METER_VOLTAGES,
     CONF_MIN_A,
     CONF_MIN_CHARGE,
+    CONF_MIN_W,
     CONF_MONTH_PEAK,
     CONF_PEAK_GOAL,
     CONF_PRIORITY,
@@ -764,5 +766,11 @@ def _load(subentry_id: str, title: str, data: Mapping[str, Any], margin_w: float
             extra_a=float(cfg[CONF_EXTRA_A]),
             min_a=float(cfg[CONF_MIN_A]),
             max_a=float(cfg[CONF_MAX_A]),
+            min_w=_optional_float(cfg.get(CONF_MIN_W)),
+            max_w=_optional_float(cfg.get(CONF_MAX_W)),
         ),
     )
+
+
+def _optional_float(value: float | None) -> float | None:
+    return None if value is None else float(value)

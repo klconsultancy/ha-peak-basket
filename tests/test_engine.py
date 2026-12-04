@@ -505,3 +505,25 @@ def test_without_a_higher_recent_house_the_mode_is_as_before(below: float | None
 
     assert _with_recent(START_HOUSE - 400, recent(START_HOUSE - 400)).mode is Mode.PULSE_ON
     assert _with_recent(GOAL - P_FLOOR, recent(GOAL - P_FLOOR)).mode is Mode.CONTINUOUS
+
+
+# A load steered in W, a heat pump (#42): its range is a power, not a current per phase.
+HEAT_PUMP = ModelParams(min_w=400.0, max_w=2500.0)
+
+
+@pytest.mark.parametrize("voltages", [None, (220.0, 220.0, 220.0), (240.0,)])
+def test_a_power_range_sets_the_minimum_and_maximum_whatever_the_voltages(
+    voltages: PhaseVoltages | None,
+) -> None:
+    res = evaluate(inp(0, 1000, 0, 0, voltages=voltages), BE_FLANDERS, HEAT_PUMP)
+    assert res.p_load_min_w == pytest.approx(400)
+    assert res.p_load_max_w == pytest.approx(2500)
+
+
+def test_a_power_range_has_no_catch_up_current_in_the_tail() -> None:
+    """The catch-up is a current per phase, an EV's: a power-range load stays at the base
+    in the last 300 s, as in the last 90 s."""
+    # p_avg is far above the house plus the maximum (6500 W), the base is the goal.
+    res = evaluate(inp(650, 4000, 0, 500), BE_FLANDERS, HEAT_PUMP)
+    assert res.mode is Mode.CONTINUOUS
+    assert res.limit_w == pytest.approx(GOAL)

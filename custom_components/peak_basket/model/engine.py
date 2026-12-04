@@ -46,6 +46,10 @@ class ModelParams:
     """Catch-up allowed above the base in the tail of the window, per phase."""
     min_a: float = 6.0
     max_a: float = 16.0
+    min_w: float | None = None
+    """With ``max_w``: the load's range in W, a heat pump's power limit. The current range,
+    ``extra_a`` and the phase voltages then do not apply."""
+    max_w: float | None = None
     phases: int = 3
     """Phases assumed at the nominal voltage when none are measured."""
     tail_s: float = 300.0
@@ -141,6 +145,19 @@ def phase_voltage_sum(
     return total
 
 
+def load_range(
+    voltages: PhaseVoltages | None, params: ModelParams = DEFAULT_PARAMS
+) -> tuple[float, float, float]:
+    """Return the load's minimum, maximum and catch-up power.
+
+    A range in W is the load's own; a current range is per phase, at the phase voltages.
+    """
+    if params.min_w is not None and params.max_w is not None:
+        return params.min_w, params.max_w, 0.0
+    volt_sum = phase_voltage_sum(voltages, params)
+    return params.min_a * volt_sum, params.max_a * volt_sum, params.extra_a * volt_sum
+
+
 def compute_target(
     profile: RegionProfile, peak_goal_w: float, month_peak_w: float | None = None
 ) -> float:
@@ -159,9 +176,7 @@ def evaluate(
     t = min(max(inp.seconds_in_window, 0.0), window)
     rest = window - t
 
-    volt_sum = phase_voltage_sum(inp.voltages, params)
-    p_min = params.min_a * volt_sum
-    p_max = params.max_a * volt_sum
+    p_min, p_max, p_extra = load_range(inp.voltages, params)
 
     goal = inp.target_w - params.margin_w
     basket_wh = inp.target_w * window / SECONDS_PER_HOUR
@@ -211,7 +226,7 @@ def evaluate(
         limit = min(p_avg, house + p_max)
         base = max(goal, house + p_floor)
         if rest <= params.tail_s:
-            limit = min(limit, base + params.extra_a * volt_sum)
+            limit = min(limit, base + p_extra)
         if rest <= params.final_s:
             limit = min(limit, base)
         charge_s = rest
