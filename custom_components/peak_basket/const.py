@@ -44,6 +44,9 @@ CONF_MAX_A = "max_a"
 # A range in W instead of the current range: a heat pump's power limit (#42).
 CONF_MIN_W = "min_w"
 CONF_MAX_W = "max_w"
+# Across windows: once running at least this long on, once stopped this long off (#42).
+CONF_MIN_ON = "min_on_s"
+CONF_MIN_OFF = "min_off_s"
 
 DEFAULT_LOAD: dict[str, float] = {
     CONF_PRIORITY: 1,
@@ -52,6 +55,8 @@ DEFAULT_LOAD: dict[str, float] = {
     CONF_EXTRA_A: 2.0,
     CONF_MIN_A: 6.0,
     CONF_MAX_A: 16.0,
+    CONF_MIN_ON: 0.0,
+    CONF_MIN_OFF: 0.0,
 }
 
 TICK_SECONDS = 5

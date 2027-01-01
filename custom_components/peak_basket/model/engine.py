@@ -50,6 +50,11 @@ class ModelParams:
     """With ``max_w``: the load's range in W, a heat pump's power limit. The current range,
     ``extra_a`` and the phase voltages then do not apply."""
     max_w: float | None = None
+    min_on_s: float = 0.0
+    """Once running, the load keeps at least pulse on's power this long, across windows:
+    a compressor that stops costs wear and a start restriction."""
+    min_off_s: float = 0.0
+    """Once stopped, the load gets no power this long, across windows."""
     phases: int = 3
     """Phases assumed at the nominal voltage when none are measured."""
     tail_s: float = 300.0
@@ -101,6 +106,11 @@ class ModelInput:
     mode is decided on the higher of it and the house of now, the limit on the house of
     now: a cycling appliance cannot flip the mode up, a rise still takes it down at once.
     ``None`` decides on the house of now."""
+    on_s: float | None = None
+    """How long the load has run without a stop, across windows. ``None``: not known."""
+    off_s: float | None = None
+    """How long since the load stopped, across windows. ``None``: no stop known, such as
+    right after a restart."""
 
 
 @dataclass(frozen=True)
@@ -166,6 +176,23 @@ def compute_target(
     Up to the peak already reached, or the billed minimum, costs nothing extra.
     """
     return max(peak_goal_w, month_peak_w or 0.0, profile.min_peak_w)
+
+
+def _held(
+    inp: ModelInput, params: ModelParams, load: float, mode: Mode, rest: float
+) -> tuple[Mode, float] | None:
+    """Return the mode and run seconds a minimum on or off time holds the load in, if any.
+
+    Both run across windows: a compressor's stop and start do not follow the window.
+    Running, it is not stopped before its minimum on time; stopped, it is not started
+    before its minimum off time.
+    """
+    if load <= params.charging_threshold_w:
+        if inp.off_s is not None and inp.off_s < params.min_off_s:
+            return Mode.PULSE_OFF, 0.0
+    elif mode is Mode.PULSE_OFF and inp.on_s is not None and inp.on_s < params.min_on_s:
+        return Mode.PULSE_ON, min(params.min_on_s - inp.on_s, rest)
+    return None
 
 
 def evaluate(
@@ -246,6 +273,10 @@ def evaluate(
             mode = Mode.PULSE_OFF
             limit = house
             charge_s = 0.0
+
+    if held := _held(inp, params, load, mode, rest):
+        mode, charge_s = held
+        limit = house + p_floor if mode is Mode.PULSE_ON else house
 
     remaining_wh = e_rest / SECONDS_PER_HOUR
     return ModelResult(

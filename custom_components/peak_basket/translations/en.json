@@ -52,6 +52,8 @@
           "max_w": "Maximum power (optional)",
           "reaction_s": "Reaction time",
           "min_charge_s": "Minimum run time",
+          "min_on_s": "Minimum on time",
+          "min_off_s": "Minimum off time",
           "extra_a": "Catch-up current, last 5 minutes"
         },
         "data_description": {
@@ -61,6 +63,8 @@
           "max_w": "For a load steered in W: the highest power it draws. With the minimum power it replaces the current range.",
           "reaction_s": "Time between a lower limit and the load actually dropping (e.g. EVCC ≈ 20 s + 30 s cache).",
           "min_charge_s": "When there is not enough for the whole window, the load only starts when budget for at least this long is left.",
+          "min_on_s": "Once running, the load keeps at least its minimum power this long, also past the end of a window, such as a heat pump's compressor that should not stop right after a start. 0: no minimum.",
+          "min_off_s": "Once stopped, the load gets no power this long, also in the next window, such as a compressor's start restriction. 0: no minimum.",
           "extra_a": "How much extra current per phase the load may draw in the last 5 minutes of a window, to catch up on a quiet start."
         }
       },
@@ -148,6 +152,8 @@
             "max_w": "Maximum power (optional)",
             "reaction_s": "Reaction time",
             "min_charge_s": "Minimum run time",
+            "min_on_s": "Minimum on time",
+            "min_off_s": "Minimum off time",
             "extra_a": "Catch-up current, last 5 minutes"
           },
           "data_description": {
@@ -157,6 +163,8 @@
             "max_w": "For a load steered in W: the highest power it draws. With the minimum power it replaces the current range.",
             "reaction_s": "Time between a lower limit and the load actually dropping (e.g. EVCC ≈ 20 s + 30 s cache).",
             "min_charge_s": "When there is not enough for the whole window, the load only starts when budget for at least this long is left.",
+            "min_on_s": "Once running, the load keeps at least its minimum power this long, also past the end of a window, such as a heat pump's compressor that should not stop right after a start. 0: no minimum.",
+            "min_off_s": "Once stopped, the load gets no power this long, also in the next window, such as a compressor's start restriction. 0: no minimum.",
             "extra_a": "How much extra current per phase the load may draw in the last 5 minutes of a window, to catch up on a quiet start."
           }
         },
@@ -187,6 +195,8 @@
             "max_w": "Maximum power (optional)",
             "reaction_s": "Reaction time",
             "min_charge_s": "Minimum run time",
+            "min_on_s": "Minimum on time",
+            "min_off_s": "Minimum off time",
             "extra_a": "Catch-up current, last 5 minutes"
           },
           "data_description": {
@@ -196,6 +206,8 @@
             "max_w": "For a load steered in W: the highest power it draws. With the minimum power it replaces the current range.",
             "reaction_s": "Time between a lower limit and the load actually dropping (e.g. EVCC ≈ 20 s + 30 s cache).",
             "min_charge_s": "When there is not enough for the whole window, the load only starts when budget for at least this long is left.",
+            "min_on_s": "Once running, the load keeps at least its minimum power this long, also past the end of a window, such as a heat pump's compressor that should not stop right after a start. 0: no minimum.",
+            "min_off_s": "Once stopped, the load gets no power this long, also in the next window, such as a compressor's start restriction. 0: no minimum.",
             "extra_a": "How much extra current per phase the load may draw in the last 5 minutes of a window, to catch up on a quiet start."
           }
         }

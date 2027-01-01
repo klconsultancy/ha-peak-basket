@@ -43,6 +43,8 @@ from .const import (
     CONF_METER_VOLTAGES,
     CONF_MIN_A,
     CONF_MIN_CHARGE,
+    CONF_MIN_OFF,
+    CONF_MIN_ON,
     CONF_MIN_W,
     CONF_MONTH_PEAK,
     CONF_PEAK_GOAL,
@@ -234,6 +236,8 @@ class PeakBasketCoordinator(DataUpdateCoordinator[PeakBasketData]):
         # Per steered load: the house its evaluations saw over the last house_recent_s,
         # as the model saw it (the loads before it and their claims included).
         self._houses: dict[str, deque[tuple[datetime, float | None]]] = {}
+        # Per steered load: whether it runs, and since when (None: idle since start-up).
+        self._runs: dict[str, tuple[bool, datetime | None]] = {}
         # The window and its import from the meter's average, last taken as it was.
         # With the moment of its report: the import since then is added at the grid power.
         self._average_used: tuple[datetime, float, datetime] | None = None
@@ -348,6 +352,7 @@ class PeakBasketCoordinator(DataUpdateCoordinator[PeakBasketData]):
                     reserved_w=claimed,
                     previous_mode=self._modes.get(load.subentry_id),
                     house_recent_w=self._recent_house(load, now),
+                    **self._run_times(load, powers[k], now),
                 ),
                 self.profile,
                 load.params,
@@ -401,6 +406,25 @@ class PeakBasketCoordinator(DataUpdateCoordinator[PeakBasketData]):
         if self._must_publish(data, now, force=force):
             self._published_at = now
             self.async_set_updated_data(data)
+
+    def _run_times(self, load: Load, power: float, now: datetime) -> dict[str, float | None]:
+        """Return how long the load has run, or been stopped, as ``on_s`` and ``off_s``.
+
+        Measured, across windows: a start or a stop is its power crossing the running
+        threshold. A load running at start-up counts as started then, the safe side for a
+        compressor; one idle at start-up has no known stop, so it may start.
+        """
+        running = power > load.params.charging_threshold_w
+        previous = self._runs.get(load.subentry_id)
+        if previous is None:
+            since = now if running else None
+        elif previous[0] != running:
+            since = now
+        else:
+            since = previous[1]
+        self._runs[load.subentry_id] = (running, since)
+        age = None if since is None else (now - since).total_seconds()
+        return {"on_s": age, "off_s": None} if running else {"on_s": None, "off_s": age}
 
     def _recent_house(self, load: Load, now: datetime) -> float | None:
         """Return the highest house this load's evaluations saw over the last house_recent_s."""
@@ -766,6 +790,8 @@ def _load(subentry_id: str, title: str, data: Mapping[str, Any], margin_w: float
             extra_a=float(cfg[CONF_EXTRA_A]),
             min_a=float(cfg[CONF_MIN_A]),
             max_a=float(cfg[CONF_MAX_A]),
+            min_on_s=float(cfg[CONF_MIN_ON]),
+            min_off_s=float(cfg[CONF_MIN_OFF]),
             min_w=_optional_float(cfg.get(CONF_MIN_W)),
             max_w=_optional_float(cfg.get(CONF_MAX_W)),
         ),

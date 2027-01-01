@@ -50,7 +50,8 @@ configuration.
 : A consumer Peak Basket measures, such as an EV charger, a boiler, a heat pump or a battery
 charging: a subentry of the grid connection, with its own device and sensors. Its power
 sensor and priority belong to it, and, when steered, its phase voltages and current range
-(or its power range), reaction time and minimum run time. A load is steered or only measured.
+(or its power range), reaction time, minimum run time and minimum on and off times. A load
+is steered or only measured.
 
 **Steered load** (*Steer this load* on, *Deze afnemer sturen*)
 : A load that follows its allowed power. It goes through the basket in priority order and
@@ -150,6 +151,7 @@ house, `sensor.peak_basket_<load>_<suffix>` on a load.
 | `margin_w` | power | Safety margin | Veiligheidsmarge |
 | `extra_a` | power | Catch-up current | Inhaalstroom |
 | `min_w`, `max_w` | power | Minimum power, Maximum power | Minimaal vermogen, Maximaal vermogen |
+| `min_on_s`, `min_off_s` | neutral | Minimum on time, Minimum off time | Minimale aantijd, Minimale uittijd |
 | `target` | power | Peak limit | Piekgrens |
 | `house_power`, `power` | power | Power | Vermogen |
 | `allowed_power` | power | Allowed power | Toegestaan vermogen |
