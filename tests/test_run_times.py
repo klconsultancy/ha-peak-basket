@@ -64,3 +64,34 @@ async def test_a_stopped_pump_does_not_start_before_its_minimum_off_time(
     assert value(hass, "mode") == "pulse_off"
     await _at(hass, freezer, "2026-11-15T03:41:15+00:00", 1000, 0)
     assert value(hass, "mode") == "continuous"
+
+
+async def test_a_stale_pump_reading_is_not_a_stop(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    """A sensor that writes only on a change goes stale while the pump runs steadily: its
+    0 W is the safe side for the budget, not a stop that starts the minimum off time."""
+    await _at(hass, freezer, "2026-11-15T03:14:00+00:00", 1000, 400)
+    await setup_entry(hass, PUMP)
+    freezer.move_to("2026-11-15T03:15:30+00:00")
+    hass.states.async_set(GRID, "1400", {"unit_of_measurement": "W"})
+    hass.states.async_set(AVERAGE, "1400", {"unit_of_measurement": "W"})
+    await tick(hass)
+    assert value(hass, "mode") == "continuous"
+    assert float(value(hass, "allowed_power")) > 0
+
+
+async def test_a_house_drop_taken_as_the_pump_s_is_not_a_stop(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    """The house drops by more than the pump draws while the pump runs, with a full basket:
+    the pairing takes the drop as the pump's, down to 0 W, until its sensor reports."""
+    await _at(hass, freezer, "2026-11-15T03:14:00+00:00", 5800, 400)
+    await setup_entry(hass, PUMP)
+    await _at(hass, freezer, "2026-11-15T03:15:05+00:00", 5800, 400)
+    freezer.move_to("2026-11-15T03:15:10+00:00")
+    hass.states.async_set(GRID, "5000", {"unit_of_measurement": "W"})
+    hass.states.async_set(AVERAGE, "5000", {"unit_of_measurement": "W"})
+    await tick(hass)
+    assert value(hass, "mode") == "pulse_on"
+    assert float(value(hass, "allowed_power")) > 0

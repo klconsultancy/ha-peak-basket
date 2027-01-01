@@ -179,18 +179,18 @@ def compute_target(
 
 
 def _held(
-    inp: ModelInput, params: ModelParams, load: float, mode: Mode, rest: float
+    inp: ModelInput, params: ModelParams, mode: Mode, rest: float
 ) -> tuple[Mode, float] | None:
     """Return the mode and run seconds a minimum on or off time holds the load in, if any.
 
     Both run across windows: a compressor's stop and start do not follow the window.
     Running, it is not stopped before its minimum on time; stopped, it is not started
-    before its minimum off time.
+    before its minimum off time. Running or stopped is ``on_s`` or ``off_s`` being set,
+    not ``load_w``: the caller decides it on the load's own readings.
     """
-    if load <= params.charging_threshold_w:
-        if inp.off_s is not None and inp.off_s < params.min_off_s:
-            return Mode.PULSE_OFF, 0.0
-    elif mode is Mode.PULSE_OFF and inp.on_s is not None and inp.on_s < params.min_on_s:
+    if inp.off_s is not None and inp.off_s < params.min_off_s:
+        return Mode.PULSE_OFF, 0.0
+    if mode is Mode.PULSE_OFF and inp.on_s is not None and inp.on_s < params.min_on_s:
         return Mode.PULSE_ON, min(params.min_on_s - inp.on_s, rest)
     return None
 
@@ -274,7 +274,7 @@ def evaluate(
             limit = house
             charge_s = 0.0
 
-    if held := _held(inp, params, load, mode, rest):
+    if held := _held(inp, params, mode, rest):
         mode, charge_s = held
         limit = house + p_floor if mode is Mode.PULSE_ON else house
 

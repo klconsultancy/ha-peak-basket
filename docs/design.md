@@ -373,7 +373,10 @@ measured power (above 100 W is running):
   It claims nothing then, so the loads after it get its room.
 
 The coordinator keeps, per steered load, whether it runs and since when (`on_s`, `off_s`
-in `ModelInput`, so the model stays pure). A load running at start-up counts as started
+in `ModelInput`, so the model stays pure). It decides that on the load's own fresh
+reading, not on the power the budget counts: a stale reading counts as 0 W there, and the
+pairing can take a house drop as the load's, but neither is a stop. A missing or stale
+reading keeps the last state. A load running at start-up counts as started
 then, the safe side for a compressor; one idle at start-up has no known stop, so it may
 start. A reload starts over the same way.
 
