@@ -42,6 +42,8 @@ from .const import (
     CONF_METER_VOLTAGES,
     CONF_MIN_A,
     CONF_MIN_CHARGE,
+    CONF_MIN_OFF,
+    CONF_MIN_ON,
     CONF_MIN_W,
     CONF_MONTH_PEAK,
     CONF_PEAK_GOAL,
@@ -134,6 +136,12 @@ STEERING_SCHEMA = probatio.Schema(
         ),
         probatio.Required(CONF_MIN_CHARGE, default=DEFAULT_LOAD[CONF_MIN_CHARGE]): _number(
             0, 1800, 10, "s"
+        ),
+        probatio.Required(CONF_MIN_ON, default=DEFAULT_LOAD[CONF_MIN_ON]): _number(
+            0, 7200, 10, "s"
+        ),
+        probatio.Required(CONF_MIN_OFF, default=DEFAULT_LOAD[CONF_MIN_OFF]): _number(
+            0, 7200, 10, "s"
         ),
         probatio.Required(CONF_EXTRA_A, default=DEFAULT_LOAD[CONF_EXTRA_A]): _number(
             0, 16, 0.5, "A"

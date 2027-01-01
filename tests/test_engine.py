@@ -527,3 +527,59 @@ def test_a_power_range_has_no_catch_up_current_in_the_tail() -> None:
     res = evaluate(inp(650, 4000, 0, 500), BE_FLANDERS, HEAT_PUMP)
     assert res.mode is Mode.CONTINUOUS
     assert res.limit_w == pytest.approx(GOAL)
+
+
+# A heat pump's compressor: once running, at least 20 min on; once stopped, 6 min off (#42).
+HELD = ModelParams(min_w=400.0, max_w=2500.0, min_on_s=1200.0, min_off_s=360.0)
+
+
+def _running(on_s: float, t: float = 0.0) -> ModelInput:
+    """The pump at 400 W, a house of 5400 W: the basket leaves it nothing."""
+    return ModelInput(
+        target_w=TARGET,
+        seconds_in_window=t,
+        grid_import_w=5400 + 400,
+        load_w=400,
+        window_import_wh=(5400 + 400) * t / 3600,
+        on_s=on_s,
+    )
+
+
+def test_a_running_load_keeps_its_minimum_until_its_minimum_on_time() -> None:
+    """Across a window boundary too: the on time is the load's, not the window's."""
+    res = evaluate(_running(on_s=600), BE_FLANDERS, HELD)
+    assert res.mode is Mode.PULSE_ON
+    assert res.allowed_load_w == pytest.approx(400 + HELD.pulse_headroom_w)
+
+
+def test_after_its_minimum_on_time_a_running_load_stops() -> None:
+    res = evaluate(_running(on_s=1200), BE_FLANDERS, HELD)
+    assert res.mode is Mode.PULSE_OFF
+    assert res.allowed_load_w == 0
+
+
+def _stopped(off_s: float | None) -> ModelInput:
+    """The pump idle, a house of 1000 W: the basket has room for it all window."""
+    return ModelInput(
+        target_w=TARGET,
+        seconds_in_window=0,
+        grid_import_w=1000,
+        load_w=0,
+        window_import_wh=0,
+        off_s=off_s,
+    )
+
+
+def test_a_stopped_load_does_not_start_before_its_minimum_off_time() -> None:
+    res = evaluate(_stopped(off_s=300), BE_FLANDERS, HELD)
+    assert res.mode is Mode.PULSE_OFF
+    assert res.allowed_load_w == 0
+    assert res.limit_w == pytest.approx(1000)
+    assert res.charge_minutes == 0
+
+
+@pytest.mark.parametrize("off_s", [360.0, None])
+def test_after_its_minimum_off_time_or_without_a_known_stop_a_load_may_start(
+    off_s: float | None,
+) -> None:
+    assert evaluate(_stopped(off_s=off_s), BE_FLANDERS, HELD).mode is Mode.CONTINUOUS

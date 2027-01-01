@@ -89,7 +89,9 @@ A HACS install moves to the Marketplace by itself on the first start of 2026.11.
    load's voltage is used, else the meter's, else 230 V), its current range, its reaction
    time and its minimum run time. A load steered in W instead, such as a heat pump with a
    power limit, fills in its **minimum** and **maximum power**: the current range, the
-   catch-up current and the phase voltages then do not apply. **Wants power** is recommended for a charger, such as
+   catch-up current and the phase voltages then do not apply. A compressor that must not
+   start and stop at every window's edge gets a **minimum on time** and a **minimum off
+   time**: they run across windows (0, the default, is none). **Wants power** is recommended for a charger, such as
    `binary_sensor.<charger>_connected`: without it, a rise in the house's power while the
    charger is idle can count as the charger's for up to 45 s, also with no car (only the
    split of the import, not the basket). With more than one load it also decides who

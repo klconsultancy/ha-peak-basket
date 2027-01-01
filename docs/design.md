@@ -108,7 +108,7 @@ from other integrations, and everything it decides is published as entities.
 | | |
 |---|---|
 | Entry | One grid connection: grid power, the window average or the import register, optionally the monthly peak and the meter's phase voltages; the peak goal, margin and maximum source age |
-| Subentries | One per load: its power sensor, its priority and whether it is steered; for a steered load, optionally its phase voltages, and its current range (or a power range in W), reaction time and minimum run time |
+| Subentries | One per load: its power sensor, its priority and whether it is steered; for a steered load, optionally its phase voltages, and its current range (or a power range in W), reaction time, minimum run time and minimum on and off times |
 | Output | The connection's device: the peak limit, the basket fields, solar and export. The house's device, under it: its power, its expected import and its grid and solar import. Each load's device: its power, and its grid and solar import; a steered load also its allowed power, grid limit, mode, run minutes and budget available; a measured-only load its expected import. The UI names are in [`CONTEXT.md`](../CONTEXT.md) |
 | Manifest | `iot_class: calculated`, `integration_type: service` (an integration card with its own device), no requirements, no credentials |
 
@@ -356,6 +356,30 @@ Jinja macro does. The cost:
   the safe side;
 - while an appliance cycles, the load leaves some of the budget unused.
 
+### Minimum on and off times
+
+The minimum run time is about the window: a load starts in pulse only with budget for at
+least that long. A compressor also cares about what happens at the window's edge: stopping
+at every boundary costs a start restriction (a Thermia Genesis: 300 s, #42) and wear. So a
+load can have a **minimum on time** and a **minimum off time** (`min_on_s`, `min_off_s`,
+0 by default, so an EV's decision is as before). Both run across windows, on the load's
+measured power (above 100 W is running):
+
+- running, and on for less than its minimum on time, a load that the decision would put in
+  pulse off stays in pulse on, at `house + p_min + 200`. That power then draws on the
+  basket like the house: a window whose house is high can go over the goal by it. It is the
+  price of not stopping the compressor, and the user's choice by setting the time;
+- stopped less than its minimum off time ago, a load gets pulse off, whatever the budget.
+  It claims nothing then, so the loads after it get its room.
+
+The coordinator keeps, per steered load, whether it runs and since when (`on_s`, `off_s`
+in `ModelInput`, so the model stays pure). It decides that on the load's own fresh
+reading, not on the power the budget counts: a stale reading counts as 0 W there, and the
+pairing can take a house drop as the load's, but neither is a stop. A missing or stale
+reading keeps the last state. A load running at start-up counts as started
+then, the safe side for a compressor; one idle at start-up has no known stop, so it may
+start. A reload starts over the same way.
+
 The output is the total grid limit (`limit`), the load's allowed power (`limit - house`),
 the minutes the load can still run, and the basket fields:
 
@@ -423,6 +447,7 @@ template's output.
 | Margin | 100 W | Absorbs measurement and timing errors |
 | Reaction time | 90 s | From a lower limit to the load actually dropping (EVCC: ~20 s plus a 30 s cache) |
 | Minimum run time | 300 s | Fewer starts and stops; some cars do not always resume after a long pause |
+| Minimum on and off time | 0 s | A compressor's wear and start restriction; across windows (see *Minimum on and off times*) |
 | Extra current | 2 A | Damps catching up in the last 5 minutes |
 | House hold (`house_recent_s`, not in the options) | 30 s | A higher house holds the mode down this long, so a cycling appliance does not flip it |
 

@@ -52,6 +52,8 @@
           "max_w": "Maximaal vermogen (optioneel)",
           "reaction_s": "Reactietijd",
           "min_charge_s": "Minimale looptijd",
+          "min_on_s": "Minimale aantijd",
+          "min_off_s": "Minimale uittijd",
           "extra_a": "Inhaalstroom laatste 5 minuten"
         },
         "data_description": {
@@ -61,6 +63,8 @@
           "max_w": "Voor een afnemer die in W gestuurd wordt: het hoogste vermogen dat hij trekt. Samen met het minimale vermogen vervangt het de stroom.",
           "reaction_s": "Tijd tussen een lagere limiet en het effectief zakken van de afnemer (bv. EVCC ≈ 20 s + 30 s cache).",
           "min_charge_s": "Is er niet genoeg voor de hele meetperiode, dan start de afnemer pas als er nog minstens zo lang budget over is.",
+          "min_on_s": "Eenmaal aan houdt de afnemer minstens zijn minimale vermogen zo lang, ook voorbij het einde van een meetperiode, zoals de compressor van een warmtepomp die niet vlak na een start mag stoppen. 0: geen minimum.",
+          "min_off_s": "Eenmaal gestopt krijgt de afnemer zo lang geen vermogen, ook in de volgende meetperiode, zoals de herstartblokkade van een compressor. 0: geen minimum.",
           "extra_a": "Hoeveel stroom per fase de afnemer in de laatste 5 minuten van een meetperiode extra mag nemen, om een rustig begin in te halen."
         }
       },
@@ -148,6 +152,8 @@
             "max_w": "Maximaal vermogen (optioneel)",
             "reaction_s": "Reactietijd",
             "min_charge_s": "Minimale looptijd",
+            "min_on_s": "Minimale aantijd",
+            "min_off_s": "Minimale uittijd",
             "extra_a": "Inhaalstroom laatste 5 minuten"
           },
           "data_description": {
@@ -157,6 +163,8 @@
             "max_w": "Voor een afnemer die in W gestuurd wordt: het hoogste vermogen dat hij trekt. Samen met het minimale vermogen vervangt het de stroom.",
             "reaction_s": "Tijd tussen een lagere limiet en het effectief zakken van de afnemer (bv. EVCC ≈ 20 s + 30 s cache).",
             "min_charge_s": "Is er niet genoeg voor de hele meetperiode, dan start de afnemer pas als er nog minstens zo lang budget over is.",
+            "min_on_s": "Eenmaal aan houdt de afnemer minstens zijn minimale vermogen zo lang, ook voorbij het einde van een meetperiode, zoals de compressor van een warmtepomp die niet vlak na een start mag stoppen. 0: geen minimum.",
+            "min_off_s": "Eenmaal gestopt krijgt de afnemer zo lang geen vermogen, ook in de volgende meetperiode, zoals de herstartblokkade van een compressor. 0: geen minimum.",
             "extra_a": "Hoeveel stroom per fase de afnemer in de laatste 5 minuten van een meetperiode extra mag nemen, om een rustig begin in te halen."
           }
         },
@@ -187,6 +195,8 @@
             "max_w": "Maximaal vermogen (optioneel)",
             "reaction_s": "Reactietijd",
             "min_charge_s": "Minimale looptijd",
+            "min_on_s": "Minimale aantijd",
+            "min_off_s": "Minimale uittijd",
             "extra_a": "Inhaalstroom laatste 5 minuten"
           },
           "data_description": {
@@ -196,6 +206,8 @@
             "max_w": "Voor een afnemer die in W gestuurd wordt: het hoogste vermogen dat hij trekt. Samen met het minimale vermogen vervangt het de stroom.",
             "reaction_s": "Tijd tussen een lagere limiet en het effectief zakken van de afnemer (bv. EVCC ≈ 20 s + 30 s cache).",
             "min_charge_s": "Is er niet genoeg voor de hele meetperiode, dan start de afnemer pas als er nog minstens zo lang budget over is.",
+            "min_on_s": "Eenmaal aan houdt de afnemer minstens zijn minimale vermogen zo lang, ook voorbij het einde van een meetperiode, zoals de compressor van een warmtepomp die niet vlak na een start mag stoppen. 0: geen minimum.",
+            "min_off_s": "Eenmaal gestopt krijgt de afnemer zo lang geen vermogen, ook in de volgende meetperiode, zoals de herstartblokkade van een compressor. 0: geen minimum.",
             "extra_a": "Hoeveel stroom per fase de afnemer in de laatste 5 minuten van een meetperiode extra mag nemen, om een rustig begin in te halen."
           }
         }

@@ -35,7 +35,19 @@ SOURCES: dict[str, Any] = {
 # What the config flow asks in its second step, for the first load.
 LOAD_FIELDS = {"load_power", "priority", "steer"}
 # And in its third, when the load is steered.
-STEERING_FIELDS = {"voltages", "min_a", "max_a", "reaction_s", "min_charge_s", "extra_a", "demand"}
+STEERING_FIELDS = {
+    "voltages",
+    "min_a",
+    "max_a",
+    "min_w",
+    "max_w",
+    "reaction_s",
+    "min_charge_s",
+    "min_on_s",
+    "min_off_s",
+    "extra_a",
+    "demand",
+}
 LOAD_KEYS = {
     "power",
     "allowed_power",
