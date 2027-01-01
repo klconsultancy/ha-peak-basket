@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/klconsultancy/ha-peak-basket/compare/v0.2.1...v0.3.0) (2027-01-01)
+
+
+### Features
+
+* a load steered in W, with a minimum and maximum power ([#98](https://github.com/klconsultancy/ha-peak-basket/issues/98)) ([b0634b9](https://github.com/klconsultancy/ha-peak-basket/commit/b0634b9cb5e1aed7c561cac5078e8ef9eb4fbf93))
+
 ## [0.2.1](https://github.com/klconsultancy/ha-peak-basket/compare/v0.2.0...v0.2.1) (2026-11-28)
 
 
