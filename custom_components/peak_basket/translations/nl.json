@@ -48,6 +48,8 @@
           "voltages": "Spanning per fase aan de afnemer (optioneel)",
           "min_a": "Minimale stroom",
           "max_a": "Maximale stroom",
+          "min_w": "Minimaal vermogen (optioneel)",
+          "max_w": "Maximaal vermogen (optioneel)",
           "reaction_s": "Reactietijd",
           "min_charge_s": "Minimale looptijd",
           "extra_a": "Inhaalstroom laatste 5 minuten"
@@ -55,6 +57,8 @@
         "data_description": {
           "demand": "Aanbevolen voor een laadpaal. Een entiteit die aan staat zolang deze afnemer vermogen wil, zoals “auto aangesloten” van een laadpaal of een thermostaat die warmte vraagt. Zonder deze entiteit kan een stijging van het vermogen van het huis tot 45 s als die van deze afnemer tellen terwijl hij stilstaat, ook zonder aangesloten auto. Met meerdere afnemers houdt Peak Basket zolang ze aan staat ook budget voor deze afnemer vrij, ook als hij nog niets trekt; de afnemers na hem kunnen dat budget dan niet gebruiken. Zonder deze entiteit duurt die reservering de reactietijd.",
           "voltages": "Gemeten spanning per fase aan de afnemer, in volgorde L1, L2, L3. Samen met de minimale en maximale stroom bepalen ze het vermogensbereik. Zonder: de spanning van de meter, anders 230 V.",
+          "min_w": "Voor een afnemer die in W gestuurd wordt, zoals een warmtepomp met een vermogensbegrenzing: het laagste vermogen waarop hij draait. Vul zowel het minimale als het maximale vermogen in: de stroom, de inhaalstroom en de spanning per fase gelden dan niet.",
+          "max_w": "Voor een afnemer die in W gestuurd wordt: het hoogste vermogen dat hij trekt. Samen met het minimale vermogen vervangt het de stroom.",
           "reaction_s": "Tijd tussen een lagere limiet en het effectief zakken van de afnemer (bv. EVCC ≈ 20 s + 30 s cache).",
           "min_charge_s": "Is er niet genoeg voor de hele meetperiode, dan start de afnemer pas als er nog minstens zo lang budget over is.",
           "extra_a": "Hoeveel stroom per fase de afnemer in de laatste 5 minuten van een meetperiode extra mag nemen, om een rustig begin in te halen."
@@ -86,7 +90,8 @@
     "error": {
       "no_energy_source": "Kies een kwartiergemiddelde of een afnameteller.",
       "same_as_grid": "De sensor van de afnemer moet verschillen van de netsensor.",
-      "grid_is_a_load": "Deze sensor is het vermogen van een afnemer: het netvermogen moet dat van de meter zijn."
+      "grid_is_a_load": "Deze sensor is het vermogen van een afnemer: het netvermogen moet dat van de meter zijn.",
+      "power_range": "Vul zowel het minimale als het maximale vermogen in, het minimum hoogstens het maximum, of laat beide leeg."
     },
     "abort": {
       "reconfigure_successful": "De aansluiting is gewijzigd."
@@ -139,6 +144,8 @@
             "voltages": "Spanning per fase aan de afnemer (optioneel)",
             "min_a": "Minimale stroom",
             "max_a": "Maximale stroom",
+            "min_w": "Minimaal vermogen (optioneel)",
+            "max_w": "Maximaal vermogen (optioneel)",
             "reaction_s": "Reactietijd",
             "min_charge_s": "Minimale looptijd",
             "extra_a": "Inhaalstroom laatste 5 minuten"
@@ -146,6 +153,8 @@
           "data_description": {
             "demand": "Aanbevolen voor een laadpaal. Een entiteit die aan staat zolang deze afnemer vermogen wil, zoals “auto aangesloten” van een laadpaal of een thermostaat die warmte vraagt. Zonder deze entiteit kan een stijging van het vermogen van het huis tot 45 s als die van deze afnemer tellen terwijl hij stilstaat, ook zonder aangesloten auto. Met meerdere afnemers houdt Peak Basket zolang ze aan staat ook budget voor deze afnemer vrij, ook als hij nog niets trekt; de afnemers na hem kunnen dat budget dan niet gebruiken. Zonder deze entiteit duurt die reservering de reactietijd.",
             "voltages": "Gemeten spanning per fase aan de afnemer, in volgorde L1, L2, L3. Samen met de minimale en maximale stroom bepalen ze het vermogensbereik. Zonder: de spanning van de meter, anders 230 V.",
+            "min_w": "Voor een afnemer die in W gestuurd wordt, zoals een warmtepomp met een vermogensbegrenzing: het laagste vermogen waarop hij draait. Vul zowel het minimale als het maximale vermogen in: de stroom, de inhaalstroom en de spanning per fase gelden dan niet.",
+            "max_w": "Voor een afnemer die in W gestuurd wordt: het hoogste vermogen dat hij trekt. Samen met het minimale vermogen vervangt het de stroom.",
             "reaction_s": "Tijd tussen een lagere limiet en het effectief zakken van de afnemer (bv. EVCC ≈ 20 s + 30 s cache).",
             "min_charge_s": "Is er niet genoeg voor de hele meetperiode, dan start de afnemer pas als er nog minstens zo lang budget over is.",
             "extra_a": "Hoeveel stroom per fase de afnemer in de laatste 5 minuten van een meetperiode extra mag nemen, om een rustig begin in te halen."
@@ -174,6 +183,8 @@
             "voltages": "Spanning per fase aan de afnemer (optioneel)",
             "min_a": "Minimale stroom",
             "max_a": "Maximale stroom",
+            "min_w": "Minimaal vermogen (optioneel)",
+            "max_w": "Maximaal vermogen (optioneel)",
             "reaction_s": "Reactietijd",
             "min_charge_s": "Minimale looptijd",
             "extra_a": "Inhaalstroom laatste 5 minuten"
@@ -181,6 +192,8 @@
           "data_description": {
             "demand": "Aanbevolen voor een laadpaal. Een entiteit die aan staat zolang deze afnemer vermogen wil, zoals “auto aangesloten” van een laadpaal of een thermostaat die warmte vraagt. Zonder deze entiteit kan een stijging van het vermogen van het huis tot 45 s als die van deze afnemer tellen terwijl hij stilstaat, ook zonder aangesloten auto. Met meerdere afnemers houdt Peak Basket zolang ze aan staat ook budget voor deze afnemer vrij, ook als hij nog niets trekt; de afnemers na hem kunnen dat budget dan niet gebruiken. Zonder deze entiteit duurt die reservering de reactietijd.",
             "voltages": "Gemeten spanning per fase aan de afnemer, in volgorde L1, L2, L3. Samen met de minimale en maximale stroom bepalen ze het vermogensbereik. Zonder: de spanning van de meter, anders 230 V.",
+            "min_w": "Voor een afnemer die in W gestuurd wordt, zoals een warmtepomp met een vermogensbegrenzing: het laagste vermogen waarop hij draait. Vul zowel het minimale als het maximale vermogen in: de stroom, de inhaalstroom en de spanning per fase gelden dan niet.",
+            "max_w": "Voor een afnemer die in W gestuurd wordt: het hoogste vermogen dat hij trekt. Samen met het minimale vermogen vervangt het de stroom.",
             "reaction_s": "Tijd tussen een lagere limiet en het effectief zakken van de afnemer (bv. EVCC ≈ 20 s + 30 s cache).",
             "min_charge_s": "Is er niet genoeg voor de hele meetperiode, dan start de afnemer pas als er nog minstens zo lang budget over is.",
             "extra_a": "Hoeveel stroom per fase de afnemer in de laatste 5 minuten van een meetperiode extra mag nemen, om een rustig begin in te halen."
@@ -188,7 +201,8 @@
         }
       },
       "error": {
-        "same_as_grid": "De sensor van de afnemer moet verschillen van de netsensor."
+        "same_as_grid": "De sensor van de afnemer moet verschillen van de netsensor.",
+        "power_range": "Vul zowel het minimale als het maximale vermogen in, het minimum hoogstens het maximum, of laat beide leeg."
       },
       "abort": {
         "reconfigure_successful": "De afnemer is gewijzigd."

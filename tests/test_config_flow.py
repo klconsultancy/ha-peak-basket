@@ -2,8 +2,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+import pytest
 from homeassistant.config_entries import SOURCE_RECONFIGURE, SOURCE_USER
-from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.data_entry_flow import FlowResultType, InvalidData
 from homeassistant.helpers import entity_registry as er
 
 from custom_components.peak_basket.const import DEFAULT_ENTRY_OPTIONS, DEFAULT_LOAD, DOMAIN
@@ -105,6 +106,113 @@ async def test_add_a_load(hass: HomeAssistant) -> None:
     assert boiler.data["max_a"] == 10.0
     assert boiler.data["min_a"] == DEFAULT_LOAD["min_a"]
     assert boiler.subentry_id in entry.runtime_data.data.loads
+
+
+async def _add_steered_load(
+    hass: HomeAssistant, entry: ConfigEntry, name: str, steering: dict[str, Any]
+) -> dict[str, Any]:
+    result = await hass.config_entries.subentries.async_init(
+        (entry.entry_id, "load"), context={"source": SOURCE_USER}
+    )
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {"name": name, "load_power": "sensor.heat_pump_power"}
+    )
+    assert result["step_id"] == "steering"
+    result = await hass.config_entries.subentries.async_configure(result["flow_id"], steering)
+    await hass.async_block_till_done()
+    return dict(result)
+
+
+async def test_add_a_load_steered_in_w(hass: HomeAssistant) -> None:
+    """A heat pump's range is a power (#42): its minimum and maximum come from it."""
+    set_sources(hass, 1000, 100.0, 0)
+    hass.states.async_set("sensor.heat_pump_power", "0", {"unit_of_measurement": "W"})
+    entry = await setup_entry(hass)
+
+    result = await _add_steered_load(hass, entry, "Heat pump", {"min_w": 400.0, "max_w": 2500.0})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+
+    pump = next(s for s in entry.subentries.values() if s.title == "Heat pump")
+    decision = entry.runtime_data.data.loads[pump.subentry_id]
+    assert decision.p_load_min_w == 400
+    assert decision.p_load_max_w == 2500
+
+
+@pytest.mark.parametrize(
+    "power_range",
+    [
+        {"min_w": 400.0},
+        {"max_w": 2500.0},
+        {"min_w": 2500.0, "max_w": 400.0},
+    ],
+)
+async def test_a_power_range_needs_both_ends_in_order(
+    hass: HomeAssistant, power_range: dict[str, float]
+) -> None:
+    set_sources(hass, 1000, 100.0, 0)
+    hass.states.async_set("sensor.heat_pump_power", "0", {"unit_of_measurement": "W"})
+    entry = await setup_entry(hass)
+
+    result = await _add_steered_load(hass, entry, "Heat pump", power_range)
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "power_range"}
+
+
+async def test_the_first_load_can_be_steered_in_w(hass: HomeAssistant) -> None:
+    set_sources(hass, 1000, 100.0, 0)
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], CONNECTION)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"name": "Heat pump", "load_power": EV}
+    )
+    assert result["step_id"] == "load_steering"
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"min_w": 400.0})
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "power_range"}
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"min_w": 400.0, "max_w": 2500.0}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    (load,) = result["result"].subentries.values()
+    assert load.data["min_w"] == 400
+    assert load.data["max_w"] == 2500
+
+
+async def test_reconfigure_a_load_to_a_power_range(hass: HomeAssistant) -> None:
+    set_sources(hass, 1000, 100.0, 0)
+    entry = await setup_entry(hass)
+    (load,) = entry.subentries.values()
+
+    result = await hass.config_entries.subentries.async_init(
+        (entry.entry_id, "load"),
+        context={"source": SOURCE_RECONFIGURE, "subentry_id": load.subentry_id},
+    )
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {"name": "Heat pump", "load_power": EV}
+    )
+    assert result["step_id"] == "reconfigure_steering"
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {"max_w": 2500.0}
+    )
+    assert result["errors"] == {"base": "power_range"}
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {"min_w": 400.0, "max_w": 2500.0}
+    )
+    assert result["type"] is FlowResultType.ABORT
+    await hass.async_block_till_done()
+    decision = entry.runtime_data.data.loads[load.subentry_id]
+    assert decision.p_load_min_w == 400
+    assert decision.p_load_max_w == 2500
+
+
+async def test_a_power_range_starts_above_0_w(hass: HomeAssistant) -> None:
+    """A minimum of 0 W would let the engine divide by it in pulse: the form refuses it."""
+    set_sources(hass, 1000, 100.0, 0)
+    hass.states.async_set("sensor.heat_pump_power", "0", {"unit_of_measurement": "W"})
+    entry = await setup_entry(hass)
+
+    with pytest.raises(InvalidData):
+        await _add_steered_load(hass, entry, "Heat pump", {"min_w": 0.0, "max_w": 2500.0})
 
 
 async def test_add_a_load_rejects_the_grid_sensor(hass: HomeAssistant) -> None:

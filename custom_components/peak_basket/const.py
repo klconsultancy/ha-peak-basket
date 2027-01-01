@@ -41,6 +41,9 @@ CONF_MIN_CHARGE = "min_charge_s"
 CONF_EXTRA_A = "extra_a"
 CONF_MIN_A = "min_a"
 CONF_MAX_A = "max_a"
+# A range in W instead of the current range: a heat pump's power limit (#42).
+CONF_MIN_W = "min_w"
+CONF_MAX_W = "max_w"
 
 DEFAULT_LOAD: dict[str, float] = {
     CONF_PRIORITY: 1,
